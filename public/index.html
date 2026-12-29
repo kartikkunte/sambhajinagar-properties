@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Sambhajinagar Properties</title>
+<style>
+  body { font-family: Arial, sans-serif; margin: 0; background: #f4f6f8; }
+  header { background: #143c6e; color: #fff; padding: 20px; text-align: center; }
+  .filters { text-align: center; padding: 15px; }
+  select, input, button { padding: 8px; margin: 4px; border-radius: 6px; border: 1px solid #ccc; }
+  button { background: #143c6e; color: #fff; cursor: pointer; border: none; }
+  .grid { display: flex; flex-wrap: wrap; gap: 15px; justify-content: center; padding: 15px; }
+  .card { background: #fff; border-radius: 10px; padding: 15px; width: 260px; box-shadow: 0 2px 6px rgba(0,0,0,.1); }
+  .price { color: #143c6e; font-weight: bold; font-size: 18px; }
+  .enquiry { background: #fff; max-width: 420px; margin: 20px auto; padding: 20px; border-radius: 10px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Sambhajinagar Properties</h1>
+  <p>Flats, Plots & Row Houses - all in one place</p>
+</header>
+
+<div class="filters">
+  <select id="type">
+    <option value="">All Types</option>
+    <option>Flat</option><option>Plot</option><option>Row House</option>
+  </select>
+  <input id="area" placeholder="Search area (e.g. Beed Bypass)">
+  <button onclick="loadProperties()">Search</button>
+</div>
+
+<div class="grid" id="list"></div>
+
+<div class="enquiry">
+  <h3>Enquire Now</h3>
+  <input id="name" placeholder="Your name" style="width:95%"><br>
+  <input id="phone" placeholder="Mobile number" style="width:95%"><br>
+  <input id="interest" placeholder="Which property? (optional)" style="width:95%"><br>
+  <button onclick="sendEnquiry()">Submit Enquiry</button>
+  <p id="msg"></p>
+</div>
+
+<script>
+async function loadProperties() {
+  const type = document.getElementById('type').value;
+  const area = document.getElementById('area').value;
+  const res = await fetch('/api/properties?type=' + type + '&area=' + area);
+  const data = await res.json();
+  document.getElementById('list').innerHTML = data.map(p => `
+    <div class="card">
+      <h3>${p.title}</h3>
+      <p>Area: ${p.area}</p>
+      <p>Type: ${p.type} | Size: ${p.size} sq.ft</p>
+      <p class="price">Rs. ${(p.price/100000).toFixed(2)} Lakh</p>
+    </div>`).join('') || '<p>No properties found.</p>';
+}
+
+async function sendEnquiry() {
+  const body = {
+    name: document.getElementById('name').value,
+    phone: document.getElementById('phone').value,
+    interest: document.getElementById('interest').value
+  };
+  const res = await fetch('/api/enquiry', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  const data = await res.json();
+  document.getElementById('msg').textContent = data.message || data.error;
+}
+
+loadProperties();
+</script>
+</body>
+</html>
